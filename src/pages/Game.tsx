@@ -195,18 +195,25 @@ export default function Game() {
   }, [stopGameLoop]);
 
   return (
-    <div className="p-4 flex min-h-screen flex-col items-center justify-center bg-[#1a1a2e] font-['Courier_New',monospace] text-white">
+    <div className="pixel-grid-bg p-4 flex min-h-screen flex-col items-center justify-center text-white">
       <div className="flex flex-col items-center text-center">
         {!showCanvas && (
-          <h1 className="mb-[20px] text-fieldline" style={{ fontSize: "48px" }}>
-            🏓 WS Pong
-          </h1>
+          <div className="mb-[20px] flex flex-col items-center gap-3">
+            <span className="border-2 border-fieldline bg-[#14162b] px-3 py-1 text-[10px] tracking-widest text-fieldline">
+              ARCADE EDITION · 2P / VS AI
+            </span>
+            <h1 className="text-4xl sm:text-5xl text-fieldline drop-shadow-[4px_4px_0_#000]">
+              WS-PONG
+            </h1>
+          </div>
         )}
 
         {showQr && <QRCode qrCode={qrCode} />}
 
         {status && (
-          <div className="my-[20px] text-2xl text-fieldline">{status}</div>
+          <div className="animate-pixel-blink my-[20px] text-sm sm:text-base tracking-wider text-fieldline drop-shadow-[2px_2px_0_#000]">
+            {status}
+          </div>
         )}
 
         {showScore && (

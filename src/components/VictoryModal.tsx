@@ -18,32 +18,34 @@ export default function VictoryModal({
   onPlayAgain,
 }: VictoryModalProps) {
   return (
-    <div className="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black bg-opacity-80">
+    <div className="fixed left-0 top-0 z-50 flex h-full w-full items-center justify-center bg-black/85">
       <div
-        className="rounded-[20px] border-4 border-fieldline bg-[#2a2a3e] text-center shadow-2xl"
-        style={{ padding: "64px" }}
+        className="pixel-box bg-[#14162b] text-center"
+        style={{ padding: "48px 56px" }}
       >
-        <h1 className="mb-8 text-6xl font-bold text-fieldline">Victory!</h1>
-        <p className="mb-4 text-4xl text-[#eeeeee]">
-          Player{" "}
+        <h1 className="mb-8 text-4xl font-bold text-fieldline drop-shadow-[4px_4px_0_#000]">
+          VICTORY!
+        </h1>
+        <p className="mb-4 text-xl text-[#eeeeee]">
+          PLAYER{" "}
           <span
             className={
-              winner === "player1" ? "text-[#ff4444]" : "text-[#4444ff]"
+              winner === "player1" ? "text-[#ff4444]" : "text-[#4477ff]"
             }
           >
-            {winner === "player1" ? "Red" : "Blue"}
+            {winner === "player1" ? "RED" : "BLUE"}
           </span>{" "}
-          wins!
+          WINS!
         </p>
-        <div className="mt-8 text-6xl font-bold">
+        <div className="mt-8 text-3xl font-bold">
           <ScoreBoard player1Score={player1Score} player2Score={player2Score} />
         </div>
         {onPlayAgain && (
           <button
             onClick={onPlayAgain}
-            className="mt-8 rounded-lg bg-fieldline px-8 py-4 text-2xl font-bold text-[#1a1a2e] transition-colors hover:bg-[#00dd77]"
+            className="pixel-btn mt-8 bg-fieldline px-8 py-4 text-lg font-bold text-[#0b0c18] hover:bg-[#00dd77]"
           >
-            Play Again
+            PLAY AGAIN
           </button>
         )}
       </div>

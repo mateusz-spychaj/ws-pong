@@ -115,7 +115,7 @@ export default function Controller() {
       onClick={onClick}
       variant={variant}
       size="lg"
-      className={`${landscape ? "h-full" : "py-8"} flex-1 ${variant === "default" ? "bg-fieldline text-[#1a1a2e] hover:bg-[#00dd77]" : "bg-[#4a4a6e] text-white hover:bg-[#5a5a7e]"} ${landscape ? "active:scale-95" : ""} text-${landscape ? "4xl" : "2xl"} font-bold`}
+      className={`pixel-btn ${landscape ? "h-full" : "py-8"} flex-1 ${variant === "default" ? "bg-fieldline text-[#0b0c18] hover:bg-[#00dd77]" : "bg-[#252748] text-white hover:bg-[#353864]"} text-${landscape ? "2xl" : "lg"} font-bold`}
     >
       {text}
     </Button>
@@ -123,31 +123,37 @@ export default function Controller() {
 
   return (
     <div
-      className="p-4 flex h-[100dvh] select-none flex-col items-center justify-center bg-[#1a1a2e] text-fieldline"
+      className="pixel-grid-bg p-4 flex h-[100dvh] select-none flex-col items-center justify-center text-fieldline"
       style={{ touchAction: "none" }}
     >
       {!isLandscape && (
         <div className="left-0 top-0 z-10 flex h-2/3 w-2/3 flex-col items-center justify-center p-4">
           <svg
-            className="animate-gentle-rotate mb-4 h-16 w-16 text-fieldline"
+            className="pixel-canvas animate-gentle-rotate mb-5 h-16 w-16 text-fieldline"
             xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            shapeRendering="crispEdges"
           >
-            <polyline points="23 4 23 10 17 10"></polyline>
-            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            {/* Pixel-art circular arrow (16x16 stepped grid) */}
+            <rect x="5" y="1" width="6" height="2" />
+            <rect x="3" y="3" width="2" height="2" />
+            <rect x="11" y="3" width="2" height="2" />
+            <rect x="1" y="5" width="2" height="6" />
+            <rect x="13" y="4" width="2" height="3" />
+            <rect x="11" y="5" width="4" height="2" />
+            <rect x="10" y="6" width="2" height="1" />
+            <rect x="3" y="11" width="2" height="2" />
+            <rect x="5" y="13" width="6" height="2" />
+            <rect x="11" y="11" width="2" height="2" />
           </svg>
-          <p className="text-center text-xl text-fieldline">
-            Please rotate your device to landscape mode
+          <p className="text-center text-sm sm:text-base leading-relaxed text-fieldline drop-shadow-[2px_2px_0_#000]">
+            ROTATE DEVICE TO LANDSCAPE
           </p>
         </div>
       )}
 
-      <div className="mb-4 text-center text-2xl text-indigo-400">
+      <div className="mb-4 text-center text-sm sm:text-lg text-indigo-300 drop-shadow-[2px_2px_0_#000]">
         {status}
         {playerName && <span style={{ color: playerColor }}>{playerName}</span>}
         {playerName && " Player"}
@@ -155,25 +161,25 @@ export default function Controller() {
 
       {showModeSelection && isLandscape && (
         <div className="flex h-1/2 w-full flex-col items-center gap-6">
-          <div className="mb-2 text-center text-2xl text-white">
-            Choose game mode:
+          <div className="mb-2 text-center text-base text-white">
+            CHOOSE MODE:
           </div>
           <div className="flex h-full w-full gap-4">
             <Button
               onClick={handlePlayVsPC}
               variant="default"
               size="lg"
-              className="h-full flex-1 bg-fieldline text-3xl font-bold text-[#1a1a2e] hover:bg-[#00dd77]"
+              className="pixel-btn h-full flex-1 bg-fieldline text-lg sm:text-2xl font-bold text-[#0b0c18] hover:bg-[#00dd77]"
             >
-              Play vs PC
+              PLAY VS PC
             </Button>
             <Button
               onClick={handleWaitForPlayer}
               variant="secondary"
               size="lg"
-              className="h-full flex-1 bg-[#4a4a6e] text-3xl font-bold text-white hover:bg-[#5a5a7e]"
+              className="pixel-btn h-full flex-1 bg-[#252748] text-lg sm:text-2xl font-bold text-white hover:bg-[#353864]"
             >
-              Wait for Player
+              WAIT FOR P2
             </Button>
           </div>
         </div>
@@ -197,8 +203,8 @@ export default function Controller() {
                 onMouseUp={() => sendMove("stop")}
                 variant="outline"
                 size="lg"
-                className="h-full flex-1 text-8xl active:scale-95"
-                style={{ backgroundColor: playerColor, borderColor: playerColor }}
+                className="pixel-btn h-full flex-1 text-6xl"
+                style={{ backgroundColor: playerColor, borderColor: "#000000" }}
               >
                 {dir === "left" ? "◀" : "▶"}
               </Button>
@@ -209,7 +215,7 @@ export default function Controller() {
             onClick={handleExit}
             variant="destructive"
             size="lg"
-            className="h-[10vh] w-full bg-[#FF0000] text-lg font-bold hover:bg-[#dd0000] active:scale-95"
+            className="pixel-btn h-[10vh] w-full bg-[#FF0000] text-sm font-bold hover:bg-[#dd0000]"
           >
             EXIT
           </Button>
