@@ -18,7 +18,7 @@ const GameCanvas = forwardRef<HTMLCanvasElement, GameCanvasProps>(
         height={CANVAS_HEIGHT}
         className={
           className ||
-          "mx-auto my-[20px] border-[3px] border-fieldline bg-[#0f0f1e] w-full max-w-[800px] h-auto"
+          "pixel-canvas pixel-box mx-auto my-[16px] bg-[#0b0c18] w-full max-w-[800px] h-auto"
         }
       />
     );

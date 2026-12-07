@@ -5,20 +5,60 @@
 @source "./**/*.{js,ts,jsx,tsx}";
 
 @theme {
-  --color-background: #0f0f1e;
+  --color-background: #0b0c18;
   --color-fieldline: #00ff88;
   --color-player1: #ff4444;
-  --color-player2: #4444ff;
+  --color-player2: #4477ff;
   --color-ball: #ffffff;
 }
 
 body {
   margin: 0;
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
-    "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-family: "Press Start 2P", "Courier New", monospace;
+  background-color: #0b0c18;
+  image-rendering: pixelated;
+}
+
+.pixel-grid-bg {
+  background-color: #0b0c18;
+  background-image:
+    radial-gradient(rgba(0, 255, 136, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 50%, rgba(0, 0, 0, 0.25) 50%);
+  background-size: 16px 16px, 100% 4px;
+}
+
+.pixel-box {
+  border-radius: 0;
+  border: 4px solid #00ff88;
+  box-shadow:
+    0 0 0 4px #0b0c18,
+    8px 8px 0 0 #000000;
+}
+
+.pixel-btn {
+  border-radius: 0;
+  border: 3px solid #000000;
+  box-shadow: 4px 4px 0 0 #000000;
+  transition: transform 60ms steps(2), box-shadow 60ms steps(2);
+}
+
+.pixel-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 0 #000000;
+}
+
+.pixel-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+@keyframes pixel-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.25; }
+}
+
+.animate-pixel-blink {
+  animation: pixel-blink 1.1s steps(1) infinite;
 }
 
 @keyframes gentle-rotate {

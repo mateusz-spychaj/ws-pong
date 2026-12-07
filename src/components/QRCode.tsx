@@ -14,10 +14,10 @@ export default function QRCode({ qrCode, className }: QRCodeProps) {
     <div
       className={
         className ||
-        "mx-auto my-[20px] inline-block rounded-[10px] bg-white p-[20px]"
+        "pixel-box mx-auto my-[20px] inline-block bg-white p-[18px]"
       }
     >
-      <img src={qrCode} alt="QR Code" className="h-[300px] w-[300px]" />
+      <img src={qrCode} alt="QR Code" className="pixel-canvas h-[280px] w-[280px]" />
     </div>
   );
 }
