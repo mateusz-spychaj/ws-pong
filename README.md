@@ -4,7 +4,7 @@ A real-time multiplayer Pong game built with TypeScript, WebSockets, and QR code
 
 # Demo
 
-Just scan qr code on two devices and play on https://ws-pong.mateuszspychaj.pl/ 🚀
+Just scan qr code on two devices and play on https://ws-pong.spychaj.pl/ 🚀
 
 [![CI – Build & Deploy ws-pong](https://github.com/mateusz-spychaj/ws-pong/actions/workflows/main.yml/badge.svg)](https://github.com/mateusz-spychaj/ws-pong/actions/workflows/main.yml)
 

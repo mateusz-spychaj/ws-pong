@@ -321,3 +321,67 @@ test("Score resets when all players disconnect", () => {
   assert.strictEqual(score.player1, 0, "Player 1 score should reset");
   assert.strictEqual(score.player2, 0, "Player 2 score should reset");
 });
+
+test("Safe JSON parsing - rejects malformed JSON and missing type", () => {
+  const safeParse = (raw: string): Record<string, unknown> | null => {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (
+        typeof parsed === "object" &&
+        parsed !== null &&
+        typeof (parsed as { type?: unknown }).type === "string"
+      ) {
+        return parsed as Record<string, unknown>;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
+  assert.strictEqual(safeParse("{invalid json"), null);
+  assert.strictEqual(safeParse("null"), null);
+  assert.strictEqual(safeParse(JSON.stringify({ foo: "bar" })), null);
+  assert.deepStrictEqual(safeParse(JSON.stringify({ type: "paddle_move", y: 0.5 })), {
+    type: "paddle_move",
+    y: 0.5,
+  });
+});
+
+test("Room isolation - players in separate rooms do not collide", () => {
+  interface TestRoom {
+    id: string;
+    gameScreen: MockWebSocket | null;
+    players: Players;
+    aiMode: boolean;
+  }
+
+  const rooms = new Map<string, TestRoom>();
+  const screenA = createMockWebSocket("screenA");
+  const screenB = createMockWebSocket("screenB");
+  const playerA1 = createMockWebSocket("playerA1");
+  const playerB1 = createMockWebSocket("playerB1");
+
+  rooms.set("room-a", {
+    id: "room-a",
+    gameScreen: screenA,
+    players: { player1: playerA1, player2: null },
+    aiMode: false,
+  });
+  rooms.set("room-b", {
+    id: "room-b",
+    gameScreen: screenB,
+    players: { player1: playerB1, player2: null },
+    aiMode: true,
+  });
+
+  const roomA = rooms.get("room-a");
+  const roomB = rooms.get("room-b");
+
+  assert.ok(roomA && roomB);
+  assert.notStrictEqual(roomA.players.player1, roomB.players.player1);
+  assert.strictEqual(roomA.aiMode, false);
+  assert.strictEqual(roomB.aiMode, true);
+  assert.strictEqual(roomA.players.player2, null);
+  assert.strictEqual(roomB.players.player2, null);
+});

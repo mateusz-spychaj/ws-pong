@@ -20,8 +20,8 @@ export type ServerMessage =
   | { type: "player1_connected" };
 
 export type ClientMessage =
-  | { type: "register_screen"; origin: string }
-  | { type: "register_player" }
+  | { type: "register_screen"; origin: string; roomId?: string }
+  | { type: "register_player"; roomId?: string }
   | { type: "move"; direction: "left" | "right" | "stop" }
   | { type: "start_vs_ai" }
   | { type: "restart_game" }
