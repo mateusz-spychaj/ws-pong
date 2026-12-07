@@ -1,12 +1,14 @@
 import express from "express";
 import { WebSocketServer, WebSocket } from "ws";
 import { createServer } from "http";
+import { randomBytes } from "crypto";
 import QRCode from "qrcode";
 import { networkInterfaces } from "os";
 import "dotenv/config";
 
 interface ExtendedWebSocket extends WebSocket {
   playerId?: "player1" | "player2";
+  roomId?: string;
 }
 
 interface MessageData {
@@ -14,6 +16,17 @@ interface MessageData {
   player?: string;
   direction?: string;
   origin?: string;
+  roomId?: string;
+}
+
+interface Room {
+  id: string;
+  gameScreen: ExtendedWebSocket | null;
+  players: {
+    player1: ExtendedWebSocket | null;
+    player2: ExtendedWebSocket | null;
+  };
+  aiMode: boolean;
 }
 
 const app = express();
@@ -36,12 +49,44 @@ if (isProduction) {
 
 app.use(express.static(publicDir));
 
-const players = {
-  player1: null as ExtendedWebSocket | null,
-  player2: null as ExtendedWebSocket | null,
-};
-let gameScreen: ExtendedWebSocket | null = null;
-let aiMode = false;
+const rooms = new Map<string, Room>();
+
+function safeParseMessage(raw: string): MessageData | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      typeof parsed === "object" &&
+      parsed !== null &&
+      "type" in parsed &&
+      typeof (parsed as { type: unknown }).type === "string"
+    ) {
+      return parsed as MessageData;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSend(target: ExtendedWebSocket | null | undefined, payload: unknown): void {
+  if (target && target.readyState === WebSocket.OPEN) {
+    target.send(JSON.stringify(payload));
+  }
+}
+
+function getRoomForSocket(ws: ExtendedWebSocket): Room | undefined {
+  return ws.roomId ? rooms.get(ws.roomId) : undefined;
+}
+
+function resolveRoomForPlayer(requestedRoomId?: string): Room | undefined {
+  if (requestedRoomId) {
+    return rooms.get(requestedRoomId);
+  }
+  if (rooms.size === 1) {
+    return rooms.values().next().value;
+  }
+  return undefined;
+}
 
 function getLocalIP(): string {
   const nets = networkInterfaces();
@@ -60,135 +105,132 @@ function getLocalIP(): string {
 
 wss.on("connection", (ws: ExtendedWebSocket) => {
   ws.on("message", (message: Buffer) => {
-    const data: MessageData = JSON.parse(message.toString());
+    const data = safeParseMessage(message.toString());
+    if (!data) {
+      safeSend(ws, { type: "error", message: "Invalid message format" });
+      return;
+    }
 
     if (data.type === "register_screen") {
-      gameScreen = ws;
+      const roomId = data.roomId || randomBytes(4).toString("hex");
+      const room: Room = {
+        id: roomId,
+        gameScreen: ws,
+        players: { player1: null, player2: null },
+        aiMode: false,
+      };
+      rooms.set(roomId, room);
+      ws.roomId = roomId;
+
       const addr = server.address();
       const port = addr && typeof addr !== "string" ? addr.port : 3000;
       const ip = getLocalIP();
 
-      // In development, Vite serves the frontend on port 5174 (configured in vite.config.ts)
-      // In production, the server serves from dist/public
       const controllerPort = isProduction ? port : 5174;
       const domain =
         isProduction && process.env.BACKEND_URL
           ? process.env.BACKEND_URL
           : `http://${ip}:${controllerPort}`;
-      const url = `${domain}/controller.html`;
+      const url = `${domain}/controller.html?room=${encodeURIComponent(roomId)}`;
 
       QRCode.toDataURL(url, { width: 300 }, (_err, qrCode) => {
-        ws.send(JSON.stringify({ type: "qr_code", qrCode, url }));
+        safeSend(ws, { type: "qr_code", qrCode, url });
       });
-    }
-
-    if (data.type === "game_ended") {
-      // Notify all players that game ended
-      if (players.player1) {
-        players.player1.send(JSON.stringify({ type: "game_ended" }));
-      }
-      if (players.player2) {
-        players.player2.send(JSON.stringify({ type: "game_ended" }));
-      }
+      return;
     }
 
     if (data.type === "register_player") {
-      const playerId = !players.player1
+      const room = resolveRoomForPlayer(data.roomId);
+      if (!room) {
+        safeSend(ws, { type: "error", message: "Room not found or expired" });
+        return;
+      }
+
+      const playerId = !room.players.player1
         ? "player1"
-        : !players.player2 && !aiMode
+        : !room.players.player2 && !room.aiMode
           ? "player2"
           : null;
 
       if (!playerId) {
-        ws.send(JSON.stringify({ type: "error", message: "Game is full" }));
+        safeSend(ws, { type: "error", message: "Game is full" });
         return;
       }
 
-      players[playerId] = ws;
+      room.players[playerId] = ws;
       ws.playerId = playerId;
-      ws.send(JSON.stringify({ type: "assigned", player: playerId }));
+      ws.roomId = room.id;
+      safeSend(ws, { type: "assigned", player: playerId });
 
-      if (playerId === "player1" && gameScreen) {
-        gameScreen.send(JSON.stringify({ type: "player1_connected" }));
-      } else if (playerId === "player2" && gameScreen) {
-        gameScreen.send(JSON.stringify({ type: "start_game" }));
-        // Notify player 1 that game is starting
-        if (players.player1) {
-          players.player1.send(JSON.stringify({ type: "game_start" }));
-        }
+      if (playerId === "player1") {
+        safeSend(room.gameScreen, { type: "player1_connected" });
+      } else {
+        safeSend(room.gameScreen, { type: "start_game" });
+        safeSend(room.players.player1, { type: "game_start" });
       }
+      return;
+    }
+
+    const room = getRoomForSocket(ws);
+    if (!room) return;
+
+    if (data.type === "game_ended") {
+      safeSend(room.players.player1, { type: "game_ended" });
+      safeSend(room.players.player2, { type: "game_ended" });
+      return;
     }
 
     if (data.type === "start_vs_ai") {
-      aiMode = true;
-      if (gameScreen) {
-        gameScreen.send(JSON.stringify({ type: "enable_ai" }));
-        gameScreen.send(JSON.stringify({ type: "start_game" }));
-      }
+      room.aiMode = true;
+      safeSend(room.gameScreen, { type: "enable_ai" });
+      safeSend(room.gameScreen, { type: "start_game" });
+      return;
     }
 
-    if (data.type === "move" && gameScreen) {
-      gameScreen.send(
-        JSON.stringify({
-          type: "player_move",
-          player: ws.playerId,
-          direction: data.direction,
-        }),
-      );
+    if (data.type === "move") {
+      safeSend(room.gameScreen, {
+        type: "player_move",
+        player: ws.playerId,
+        direction: data.direction,
+      });
+      return;
     }
 
     if (data.type === "restart_game") {
-      // Notify game screen to restart (preserve aiMode for AI games)
-      if (gameScreen) {
-        gameScreen.send(JSON.stringify({ type: "restart_game", aiMode }));
-      }
-
-      // Notify all players
-      if (players.player1) {
-        players.player1.send(JSON.stringify({ type: "game_restarted" }));
-      }
-      if (players.player2) {
-        players.player2.send(JSON.stringify({ type: "game_restarted" }));
-      }
+      safeSend(room.gameScreen, { type: "restart_game", aiMode: room.aiMode });
+      safeSend(room.players.player1, { type: "game_restarted" });
+      safeSend(room.players.player2, { type: "game_restarted" });
+      return;
     }
 
     if (data.type === "wait_for_players") {
-      // Reset game state and show QR code
-      aiMode = false;
-
-      // Notify game screen to show QR code
-      if (gameScreen) {
-        gameScreen.send(JSON.stringify({ type: "show_qr" }));
-      }
-
-      // Notify all players
-      if (players.player1) {
-        players.player1.send(JSON.stringify({ type: "game_restarted" }));
-      }
-      if (players.player2) {
-        players.player2.send(JSON.stringify({ type: "game_restarted" }));
-      }
+      room.aiMode = false;
+      safeSend(room.gameScreen, { type: "show_qr" });
+      safeSend(room.players.player1, { type: "game_restarted" });
+      safeSend(room.players.player2, { type: "game_restarted" });
     }
   });
 
   ws.on("close", () => {
+    const room = getRoomForSocket(ws);
+    if (!room) return;
+
     const playerId = ws.playerId;
-
-    if (playerId && players[playerId] === ws) {
-      players[playerId] = null;
-      gameScreen?.send(
-        JSON.stringify({ type: "player_disconnected", player: playerId }),
-      );
+    if (playerId && room.players[playerId] === ws) {
+      room.players[playerId] = null;
+      safeSend(room.gameScreen, { type: "player_disconnected", player: playerId });
     }
 
-    if (ws === gameScreen) {
-      gameScreen = null;
-      aiMode = false;
+    if (ws === room.gameScreen) {
+      safeSend(room.players.player1, { type: "error", message: "Game screen disconnected" });
+      safeSend(room.players.player2, { type: "error", message: "Game screen disconnected" });
+      rooms.delete(room.id);
+      return;
     }
 
-    if (!players.player1 && !players.player2 && gameScreen) {
-      gameScreen.send(JSON.stringify({ type: "all_players_disconnected" }));
-      aiMode = false;
+    if (!room.players.player1 && !room.players.player2 && room.gameScreen) {
+      safeSend(room.gameScreen, { type: "all_players_disconnected" });
+      room.aiMode = false;
     }
   });
 });

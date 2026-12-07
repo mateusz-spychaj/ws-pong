@@ -88,7 +88,9 @@ export function useWebSocket(options: UseWebSocketOptions): UseWebSocketReturn {
             }),
           );
         } else {
-          ws.send(createMessage({ type: "register_player" }));
+          const roomId =
+            new URLSearchParams(window.location.search).get("room") ?? undefined;
+          ws.send(createMessage({ type: "register_player", roomId }));
         }
         onConnectRef.current?.();
       };
