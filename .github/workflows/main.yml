@@ -32,3 +32,4 @@ jobs:
             --exclude='*.map' \
             ./dist/* \
             /www
+          docker restart ws-pong-backend
