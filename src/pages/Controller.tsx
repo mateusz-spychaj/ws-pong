@@ -129,23 +129,20 @@ export default function Controller() {
       {!isLandscape && (
         <div className="left-0 top-0 z-10 flex h-2/3 w-2/3 flex-col items-center justify-center p-4">
           <svg
-            className="pixel-canvas animate-gentle-rotate mb-5 h-16 w-16 text-fieldline"
+            className="pixel-canvas animate-gentle-rotate mb-5 h-20 w-20 text-fieldline"
             xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 16 16"
+            viewBox="0 0 24 24"
             fill="currentColor"
             shapeRendering="crispEdges"
           >
-            {/* Pixel-art circular arrow (16x16 stepped grid) */}
-            <rect x="5" y="1" width="6" height="2" />
-            <rect x="3" y="3" width="2" height="2" />
-            <rect x="11" y="3" width="2" height="2" />
-            <rect x="1" y="5" width="2" height="6" />
-            <rect x="13" y="4" width="2" height="3" />
-            <rect x="11" y="5" width="4" height="2" />
-            <rect x="10" y="6" width="2" height="1" />
-            <rect x="3" y="11" width="2" height="2" />
-            <rect x="5" y="13" width="6" height="2" />
-            <rect x="11" y="11" width="2" height="2" />
+            {/* Pixel-art rotating smartphone */}
+            <rect x="7" y="2" width="10" height="2" />
+            <rect x="7" y="20" width="10" height="2" />
+            <rect x="5" y="4" width="2" height="16" />
+            <rect x="17" y="4" width="2" height="16" />
+            <rect x="10" y="5" width="4" height="1" opacity="0.7" />
+            <rect x="8" y="7" width="8" height="10" opacity="0.18" />
+            <rect x="11" y="18" width="2" height="1" />
           </svg>
           <p className="text-center text-sm sm:text-base leading-relaxed text-fieldline drop-shadow-[2px_2px_0_#000]">
             ROTATE DEVICE TO LANDSCAPE
